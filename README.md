@@ -14,10 +14,12 @@ makeup courses.
 | **Instagram (academy)** | [@frigga_makeupstudioandacademy_](https://www.instagram.com/frigga_makeupstudioandacademy_) |
 | **Website** | frigga.in |
 
-> **Status:** All the updates described below are on the
-> `frigga-website-updates` branch. They are **not yet merged or deployed** —
-> frigga.in is currently down and will come back once this branch is merged
-> and deployed (see [Deployment](#deployment)).
+> **Status:** **frigga.in is live on Render** (service
+> `frigga-makeup.onrender.com`, custom domains frigga.in and
+> www.frigga.in verified with HTTPS certificates). The service
+> auto-deploys from the `main` branch — merge/push to `main` and the
+> new version appears on frigga.in automatically
+> (see [Deployment](#deployment)).
 
 ---
 
@@ -32,7 +34,7 @@ makeup courses.
 - **Gallery / Portfolio** — 10 real-work photos (bridal, haldi, engagement,
   reception, party, hairstyle, mature-skin makeup) with category filters.
 - **Academy** — makeup courses with fees.
-- **About** — founder and lead makeup artist **Komal Singh**.
+- **About** — founder and lead makeup artist **Komal Singh**, certified by Glam Studios.
 - **Booking form** — the client fills in name, service, date and details;
   submitting opens WhatsApp to 8840997965 with everything pre-filled.
   No backend is involved.
@@ -113,8 +115,10 @@ longer used and can be deleted once the static site is live.)
 ├── OFFER-UPDATE-GUIDE.md       Step-by-step guide (Hinglish) for changing
 │                               prices, removing/adding offers, regenerating
 │                               the PDF and redeploying
-├── .github/workflows/ci.yml    CI checks only (no deploy, no secrets)
-├── vercel.json                 Vercel config (serves app/)
+├── .github/workflows/ci.yml    CI checks (Render auto-deploys to frigga.in)
+├── render.yaml                 Render Blueprint: frigga-makeup service,
+│                               auto-deploy from main to frigga.in
+├── vercel.json                 Vercel config (serves app/, alternative host)
 └── README.md                   This file
 ```
 
@@ -164,26 +168,33 @@ Full step-by-step instructions: **[OFFER-UPDATE-GUIDE.md](OFFER-UPDATE-GUIDE.md)
 
 ## Deployment
 
-The site deploys as-is on **Vercel** (Render or any static host also works):
+**frigga.in is live on Render** and deploys automatically:
 
-1. Import this repository in Vercel.
-2. Set the **Root Directory** to `app` (or keep the included `vercel.json`,
-   which serves `app/`). No build command and no environment variables.
-3. Deploy, then attach the **frigga.in** domain in the Vercel project
-   settings and point the domain's DNS records as Vercel instructs
-   (domain/hosting login required).
-
-Until this branch is merged and deployed, frigga.in remains down.
+- Render web service **`frigga-makeup`** (`frigga-makeup.onrender.com`),
+  Python runtime, root directory `app`, build command `echo ok`,
+  start command `python -m http.server $PORT --bind 0.0.0.0`.
+  The site is fully static — no backend, no environment variables.
+- Custom domains **frigga.in** and **www.frigga.in** are attached and
+  verified, with HTTPS certificates issued by Render. DNS (GoDaddy):
+  `A @ → 216.24.57.1` (Render load balancer) and
+  `CNAME www → frigga-makeup.onrender.com`.
+- **Auto-deploy (CD):** `render.yaml` in the repo root is the Render
+  Blueprint describing this service with `autoDeploy: true` on the
+  `main` branch. So in future, any code change merged/pushed to
+  `main` is automatically deployed by Render and the new version
+  shows on frigga.in — no manual deploy step.
+  ⚠️ For this to work, **Auto-Deploy must stay ON** in the Render
+  dashboard (service → Settings → Build & Deploy → Auto-Deploy).
+- The old AWS EC2 hosting/deploy workflow has been removed.
 
 ### CI (GitHub Actions)
 
-The old **AWS EC2 deploy workflow** (`.github/workflows/deploy.yml`, SSH +
-pm2 + nginx) has been **removed** — the site no longer needs a server.
-In its place, `.github/workflows/ci.yml` runs **checks only** on push/PR
-to `main` and `frigga-website-updates`: required files exist, JavaScript
-syntax is valid, the rate chart PDF is a valid PDF, and every local asset
-referenced in `app/index.html` exists. No deploy step and no secrets.
-The Vercel deployment will be connected when the site goes live.
+`.github/workflows/ci.yml` runs checks on push/PR to `main` and
+`frigga-website-updates`: required files exist, JavaScript syntax is
+valid, the rate chart PDF is a valid PDF, and every local asset
+referenced in `app/index.html` exists. Deployment itself is done by
+Render's GitHub auto-deploy (above), so no deploy secrets are stored
+in GitHub.
 
 ## Changelog — `frigga-website-updates` branch
 
@@ -227,5 +238,8 @@ Everything below was done on this branch, on top of the original website code:
   correct page title/meta description, and `vercel.json` for direct
   Vercel deployment.
 - **CI/CD updated** — old AWS EC2 deploy workflow removed; replaced with a
-  checks-only CI workflow (`.github/workflows/ci.yml`). Vercel deployment
-  to be connected at go-live.
+  checks workflow (`.github/workflows/ci.yml`) plus Render auto-deploy:
+  `render.yaml` Blueprint, frigga.in live on Render, and every merge/push
+  to `main` automatically deploys the new version to frigga.in.
+- **Certification corrected** — About section now says Certified by
+  **Glam Studios**.

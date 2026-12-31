@@ -1,0 +1,19 @@
+# Render Blueprint for frigga.in
+# The live service (frigga-makeup.onrender.com) auto-deploys from the
+# main branch: merge/push to main and Render publishes the new version
+# to frigga.in automatically. Keep Auto-Deploy ON in the Render
+# dashboard (service > Settings > Build & Deploy) for this to work.
+services:
+  - type: web
+    name: frigga-makeup
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: app
+    buildCommand: echo ok
+    startCommand: python -m http.server $PORT --bind 0.0.0.0
+    autoDeploy: true
+    domains:
+      - frigga.in
+      - www.frigga.in
