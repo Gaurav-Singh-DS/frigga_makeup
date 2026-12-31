@@ -1,8 +1,10 @@
-name: CI
+name: CI + Render auto-deploy
 
-# Checks only — no deploy, no secrets.
-# (The old AWS EC2 deploy workflow was removed; Vercel deploy will be
-# added separately when the site goes live.)
+# CI checks on every push/PR. Deployment (CD) is handled by Render:
+# the frigga-makeup service auto-deploys from the main branch
+# (see render.yaml), so merging/pushing to main automatically
+# publishes the new version to frigga.in. No deploy secrets are
+# stored in GitHub. (The old AWS EC2 deploy workflow was removed.)
 
 on:
   push:
