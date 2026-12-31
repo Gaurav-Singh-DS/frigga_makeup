@@ -585,3 +585,54 @@ h2::after {
   .nav-links a { font-size: 0.72rem; letter-spacing: 0.04em; white-space: nowrap; }
   .nav-cta { padding: 0.5rem 0.8rem; font-size: 0.72rem; white-space: nowrap; }
 }
+
+/* Mobile hero: show the front photo on the first screen.
+   Order: brand lockup, eyebrow, headline, photo, then description/buttons/stats. */
+@media(max-width:900px){
+  #hero{
+    display:flex;
+    flex-direction:column;
+    min-height:auto;
+    padding:5.75rem 1.4rem 3rem;
+  }
+  .hero-left,
+  .hero-right{ display:contents; }
+  .brand-lockup--hero{ order:1; margin-bottom:0.9rem; }
+  .brand-lockup--hero .brand-name{ font-size:clamp(2.2rem,11vw,3rem); }
+  .brand-lockup--hero .brand-sub{ font-size:0.6rem; letter-spacing:0.27em; }
+  .brand-rule{ margin:0.45rem 0 0.55rem; }
+  .hero-eyebrow{ order:2; margin-bottom:0.8rem; }
+  #hero h1{
+    order:3;
+    font-size:clamp(2.35rem,10.5vw,3.1rem);
+    line-height:1.05;
+    margin-bottom:1.15rem;
+  }
+  .hero-photo-wrap{
+    order:4;
+    width:100%;
+    max-width:420px;
+    margin:0 auto 1.6rem;
+  }
+  .hero-img-frame{
+    width:100%;
+    max-width:420px;
+    aspect-ratio:4/5;
+    margin:0 auto;
+  }
+  .hero-floater{
+    top:0.8rem;
+    right:0.8rem;
+    width:72px;
+    height:72px;
+    z-index:3;
+  }
+  .floater-num{ font-size:1.45rem; }
+  .hero-desc{ order:5; margin-bottom:1.6rem; }
+  .hero-btns{ order:6; }
+  .hero-stats{
+    order:7;
+    margin-top:2rem;
+    padding-top:1.6rem;
+  }
+}
