@@ -1,0 +1,71 @@
+name: CI
+
+# Checks only — no deploy, no secrets.
+# (The old AWS EC2 deploy workflow was removed; Vercel deploy will be
+# added separately when the site goes live.)
+
+on:
+  push:
+    branches:
+      - main
+      - frigga-website-updates
+  pull_request:
+    branches:
+      - main
+      - frigga-website-updates
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check required files exist
+        run: |
+          for f in app/index.html app/style.css app/script.js \
+                   app/rate-chart-data.js app/rate-chart.pdf vercel.json; do
+            if [ ! -f "$f" ]; then
+              echo "Missing required file: $f"
+              exit 1
+            fi
+          done
+          echo "All required files present."
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check app/script.js
+          node --check app/rate-chart-data.js
+          echo "JavaScript syntax OK."
+
+      - name: Check rate chart PDF is valid
+        run: |
+          head -c 5 app/rate-chart.pdf | grep -q "%PDF-" || {
+            echo "app/rate-chart.pdf is not a valid PDF"
+            exit 1
+          }
+          echo "Rate chart PDF OK."
+
+      - name: Check local assets referenced in index.html exist
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+
+          html = open("app/index.html", encoding="utf-8").read()
+          refs = re.findall(r'(?:src|href)="([^"]+)"', html)
+          missing = []
+          for ref in sorted(set(refs)):
+              # Skip external links, anchors and non-file schemes
+              if ref.startswith(("http://", "https://", "#", "tel:", "mailto:", "data:")):
+                  continue
+              path = os.path.join("app", ref.split("?")[0].split("#")[0])
+              if not os.path.isfile(path):
+                  missing.append(ref)
+          if missing:
+              print("Missing local assets referenced in app/index.html:")
+              for m in missing:
+                  print(" -", m)
+              sys.exit(1)
+          print("All local assets referenced in index.html exist.")
+          PY
